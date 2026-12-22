@@ -209,8 +209,8 @@ restore_state() {
 	local state="$1"
 	echo "$state" |
 	while IFS=$d read line_type client_session client_last_session; do
-		tmux switch-client -t "$client_last_session"
-		tmux switch-client -t "$client_session"
+		switch_client -t "$client_last_session"
+		switch_client -t "$client_session"
 	done
 }
 
@@ -229,10 +229,10 @@ restore_active_and_alternate_windows_for_grouped_sessions() {
 		alternate_window_index="$(remove_first_char "$alternate_window_index")"
 		active_window_index="$(remove_first_char "$active_window_index")"
 		if [ -n "$alternate_window_index" ]; then
-			tmux switch-client -t "${grouped_session}:${alternate_window_index}"
+			switch_client -t "${grouped_session}:${alternate_window_index}"
 		fi
 		if [ -n "$active_window_index" ]; then
-			tmux switch-client -t "${grouped_session}:${active_window_index}"
+			switch_client -t "${grouped_session}:${active_window_index}"
 		fi
 	done
 }
@@ -278,7 +278,7 @@ handle_session_0() {
 	if is_restoring_from_scratch && ! has_restored_session_0; then
 		local current_session="$(tmux display -p "#{client_session}")"
 		if [ "$current_session" == "0" ]; then
-			tmux switch-client -n
+			switch_client -n
 		fi
 		tmux kill-session -t "0"
 	fi
@@ -318,8 +318,8 @@ restore_all_pane_processes() {
 restore_active_pane_for_each_window() {
 	awk 'BEGIN { FS="\t"; OFS="\t" } /^pane/ && $9 == 1 { print $2, $3, $6; }' $(last_resurrect_file) |
 		while IFS=$d read session_name window_number active_pane; do
-			tmux switch-client -t "${session_name}:${window_number}"
-			tmux select-pane -t "$active_pane"
+			switch_client -t "${session_name}:${window_number}"
+			tmux select-pane -t "${session_name}:${window_number}.${active_pane}"
 		done
 }
 
@@ -343,7 +343,7 @@ restore_active_and_alternate_windows() {
 	awk 'BEGIN { FS="\t"; OFS="\t" } /^window/ && $6 ~ /[*-]/ { print $2, $5, $3; }' $(last_resurrect_file) |
 		sort -u |
 		while IFS=$d read session_name active_window window_number; do
-			tmux switch-client -t "${session_name}:${window_number}"
+			switch_client -t "${session_name}:${window_number}"
 		done
 }
 

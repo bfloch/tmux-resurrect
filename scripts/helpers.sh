@@ -29,6 +29,8 @@ get_tmux_option() {
 # Does not override the 'display-time' tmux option.
 display_message() {
 	local message="$1"
+	# No client of our own to show it on (see switch_client).
+	[ -n "$RESURRECT_NO_CLIENT" ] && return 0
 
 	# display_duration defaults to 5 seconds, if not passed as an argument
 	if [ "$#" -eq 2 ]; then
@@ -92,6 +94,19 @@ pane_content_files_restore_from_archive() {
 		gzip -d < "$archive_file" |
 			tar xf - -C "$(resurrect_dir)/restore/"
 	fi
+}
+
+# Run from outside tmux (RESURRECT_NO_CLIENT set, as omarchy-sessions does)
+# the script has no client of its own, and a bare switch-client would move
+# whichever client was used last. Only select the window inside its session.
+switch_client() {
+	if [ -n "$RESURRECT_NO_CLIENT" ]; then
+		if [ "$1" = "-t" ] && [[ "$2" == *:* ]]; then
+			tmux select-window -t "$2"
+		fi
+		return 0
+	fi
+	tmux switch-client "$@"
 }
 
 # path helpers

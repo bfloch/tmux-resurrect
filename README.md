@@ -1,5 +1,7 @@
 # Tmux Resurrect
 
+> **Fork** of [tmux-plugins/tmux-resurrect](https://github.com/tmux-plugins/tmux-resurrect) (MIT) for [omarchy-sessions](https://github.com/bfloch/omarchy-sessions), which runs the restore from outside tmux. With `RESURRECT_NO_CLIENT` set, the scripts don't switch, select on or message any tmux client: upstream's bare `switch-client` would move whichever client was used last (someone's terminal) between sessions. Panes are then selected by their full `session:window.pane` target. Without the variable it behaves as upstream.
+
 [![Build Status](https://travis-ci.org/tmux-plugins/tmux-resurrect.svg?branch=master)](https://travis-ci.org/tmux-plugins/tmux-resurrect)
 
 Restore `tmux` environment after system restart.
